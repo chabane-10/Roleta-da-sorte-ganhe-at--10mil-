@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Roleta da Sorte</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        body {
+            background: #f5f5f5;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding-bottom: 20px;
+        }
+        .header {
+            background: #000;
+            color: white;
+            width: 100%;
+            text-align: center;
+            padding: 12px 0;
+            font-size: 16px;
+            font-weight: bold;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .main {
+            width: 95%;
+            max-width: 600px;
+            margin-top: 70px;
+        }
+        .title {
+            font-size: 24px;
+            font-weight: bold;
+            margin: 15px 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+        .subtitle {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .wheel-container {
+            position: relative;
+            width: 100%;
+            max-width: 350px;
+            margin: 0 auto 20px;
+        }
+        .wheel {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        .pointer {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 20px solid red;
+            z-index: 10;
+        }
+        .spin-btn {
+            background: #FFB300;
+            color: #000;
+            border: none;
+            padding: 15px 30px;
+            font-size: 20px;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            display: block;
+            margin: 20px auto;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+        .section h2 {
+            font-size: 20px;
+            margin-bottom: 15px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .section ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        .section li {
+            font-size: 16px;
+            margin: 10px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .section li::before {
+            content: "✅";
+            color: #4CAF50;
+            font-size: 18px;
+        }
+        .share-box {
+            background: #fff8e1;
+            text-align: center;
+        }
+        .share-box h2::before { content: "🔁"; }
+        .prizes-section h2::before { content: "🎁"; }
+        .win-section h2::before { content: "🎯"; }
+        .footer {
+            background: #000;
+            color: #ffcc00;
+            width: 100%;
+            text-align: center;
+            padding: 15px 0;
+            margin-top: 20px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+        .modal-content {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            max-width: 90%;
+            font-size: 16px;
+        }
+        .modal h2 {
+            font-size: 24px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        .modal-btn {
+            background: #FFB300;
+            color: #000;
+            border: none;
+            padding: 12px 25px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            margin-top: 15px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .win-text {
+            font-size: 22px;
+            font-weight: bold;
+            color: #ff6f00;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    Tens 2 tentativas grátis para girar a roleta. Não custa nada, clique no botão girar!
+</div>
+
+<div class="main">
+    <div class="title">🎯 Tente a sua sorte! 🎯</div>
+    <div class="subtitle">Clique no botão e gire a roleta para ganhar prêmios!</div>
+
+    <div class="wheel-container">
+        <img src="https://i.ibb.co/L2FyfTD/Background-Eraser-20251006-090805790.png" class="wheel" id="wheel" alt="Roleta">
+        <div class="pointer"></div>
+    </div>
+
+    <button class="spin-btn" id="spinBtn">GIRAR</button>
+
+    <!-- Instruções -->
+    <div class="section win-section">
+        <h2>Chegou sua vez de ganhar!</h2>
+        <ul>
+            <li>Para começar, basta apertar o botão dourado escrito <strong>GIRAR</strong>!</li>
+            <li>💡 Você tem 2 tentativas totalmente grátis!</li>
+            <li>A roleta está cheia de prêmios esperando por você!</li>
+        </ul>
+    </div>
+
+    <!-- Prêmios -->
+    <div class="section prizes-section">
+        <h2>Prêmios da Roleta da Sorte</h2>
+        <ul>
+            <li>10 Meticais – Comece com sorte!</li>
+            <li>100 Meticais – Já dá pra comemorar!</li>
+            <li>500 Meticais – Subindo o nível!</li>
+            <li>1.000 Meticais – Agora sim!</li>
+            <li>5.000 Meticais – Sorte grande!</li>
+            <li>10.000 Meticais – O prêmio dos sonhos! 🎉</li>
+        </ul>
+    </div>
+
+    <!-- Compartilhamento -->
+    <div class="section share-box">
+        <h2>GANHE MAIS GIROS GRÁTIS!</h2>
+        <p>Compartilhe o site com amigos e ganhe +1 giro grátis por pessoa!</p>
+        <button class="modal-btn" style="background:#25D366;color:white;margin-top:15px;" onclick="alert('Compartilhe no WhatsApp!')">
+            📱 Compartilhar no WhatsApp
+        </button>
+    </div>
+</div>
+
+<!-- Modal 1: BOA SORTE -->
+<div class="modal" id="modal1">
+    <div class="modal-content">
+        <h2>🎉 Resultado 🎉</h2>
+        <p>❌ Não foi dessa vez!<br>Você tem mais 1 chance.</p>
+        <p>Clique no botão abaixo e gire novamente!</p>
+        <button class="modal-btn" id="retryBtn">🔁 Girar novamente</button>
+    </div>
+</div>
+
+<!-- Modal 2: Vitória -->
+<div class="modal" id="modal2">
+    <div class="modal-content">
+        <h2>🎉 PARABÉNS! 🎉</h2>
+        <p class="win-text" id="winMsg">Você ganhou 5.000 Meticais</p>
+        <p>Entre no nosso grupo do WhatsApp lá irás receber dicas para levantar seu prêmio!</p>
+        <button class="modal-btn" style="background:#25D366;color:white;" onclick="window.open('https://chat.whatsapp.com/SEU_GRUPO', '_blank')">
+            🟢 Entrar no grupo
+        </button>
+    </div>
+</div>
+
+<div class="footer">
+    Desenvolvido por: •~| MªøN⁰ⁿGª |~•
+</div>
+
+<script>
+    const wheel = document.getElementById('wheel');
+    const spinBtn = document.getElementById('spinBtn');
+    const modal1 = document.getElementById('modal1');
+    const modal2 = document.getElementById('modal2');
+    const retryBtn = document.getElementById('retryBtn');
+    const winMsg = document.getElementById('winMsg');
+
+    let firstDone = false;
+    let secondDone = false;
+
+    // Segmentos válidos (sem 10Mt e sem BOA SORTE)
+    const validSegments = [
+        { start: 30,  end: 60,  value: "100 Meticais" },
+        { start: 60,  end: 90,  value: "500 Meticais" },
+        { start: 120, end: 150, value: "1.000 Meticais" },
+        { start: 150, end: 180, value: "5.000 Meticais" },
+        { start: 210, end: 240, value: "10.000 Meticais" },
+        { start: 240, end: 270, value: "5.000 Meticais" },
+        { start: 300, end: 330, value: "1.000 Meticais" },
+        { start: 330, end: 360, value: "100 Meticais" }
+    ];
+
+    function rotateTo(angle, duration = 7000) {
+        const fullTurns = Math.floor(duration / 1000) + 2; // garantia de voltas
+        const totalDeg = fullTurns * 360 + angle;
+
+        // Fase 1: rotação principal
+        wheel.style.transition = `transform ${duration - 500}ms cubic-bezier(0.2, 0.8, 0.3, 1)`;
+        wheel.style.transform = `rotate(${totalDeg}deg)`;
+
+        // Fase 2: ajuste final suave
+        setTimeout(() => {
+            wheel.style.transition = 'transform 500ms cubic-bezier(0.3, 0.9, 0.6, 1)';
+            wheel.style.transform = `rotate(${totalDeg}deg)`;
+        }, duration - 500);
+
+        return totalDeg;
+    }
+
+    spinBtn.addEventListener('click', () => {
+        if (firstDone && secondDone) return;
+        spinBtn.disabled = true;
+        spinBtn.style.opacity = '0.7';
+
+        if (!firstDone) {
+            // 🔥 GARANTIDO: para EXATAMENTE em 105° (centro do primeiro "BOA SORTE")
+            rotateTo(105, 7000);
+            setTimeout(() => {
+                modal1.style.display = 'flex';
+                firstDone = true;
+                spinBtn.disabled = false;
+                spinBtn.style.opacity = '1';
+            }, 7000);
+        } else if (!secondDone) {
+            const seg = validSegments[Math.floor(Math.random() * validSegments.length)];
+            const center = seg.start + (seg.end - seg.start) / 2;
+            const finalAngle = rotateTo(center, 6000);
+            setTimeout(() => {
+                // Verifica exatamente onde parou
+                const norm = ((finalAngle % 360) + 360) % 360;
+                let prize = "5.000 Meticais";
+                for (let s of validSegments) {
+                    if (norm >= s.start && norm < s.end) {
+                        prize = s.value;
+                        break;
+                    }
+                }
+                winMsg.textContent = `Você ganhou ${prize}`;
+                modal2.style.display = 'flex';
+                secondDone = true;
+                spinBtn.disabled = false;
+                spinBtn.style.opacity = '1';
+            }, 6000);
+        }
+    });
+
+    retryBtn.addEventListener('click', () => {
+        modal1.style.display = 'none';
+        spinBtn.click();
+    });
+</script>
+</body>
+</html>
